@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Landfill methane plume explorer: the demo</title>
+<meta name="description" content="Place methane leaks on an idealized landfill mound, watch the plume in a simulated wind, and compare a walking survey with an aerial sensor.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@700&family=Instrument+Sans:wght@400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<canvas id="gl" aria-label="3-D view of the landfill mound and methane plume"></canvas>
+<div id="labels" aria-hidden="true"></div>
+
+<main id="panel" class="card">
+  <div class="head">
+    <h1>Landfill methane plume explorer</h1>
+    <div class="nav"><a href="index.html">Home</a><button id="tourStart" type="button">Tutorial</button></div>
+  </div>
+  <p class="sub">A typical landfill mound, 40 m high with 4:1 side slopes. Neutral wind of <span id="windTxt">4.5 m/s at 10 m</span>, from a precomputed large-eddy simulation.</p>
+
+  <section class="group" id="secSources">
+    <h2>Sources</h2>
+    <ul id="sources"></ul>
+    <div class="row total"><span>Total emission rate</span><output id="totalOut">0 kg/h</output><button id="clear" type="button">Clear</button></div>
+  </section>
+
+  <section class="group" id="secSim">
+    <h2>Simulation</h2>
+    <div class="row"><label for="speed">Speed</label><input autocomplete="off" id="speed" type="range" min="1" max="60" step="1" value="12"><output id="speedOut" for="speed"></output></div>
+    <div class="row" id="windRow"><span class="lab">Wind</span><div class="seg" role="group" aria-label="Wind field"><button id="windMean" type="button" aria-pressed="true">Mean</button><button id="windTV" type="button" aria-pressed="false">Time-varying</button></div></div>
+    <p class="small" id="windNote"></p>
+    <div class="row"><label for="color">Colour by</label><select autocomplete="off" id="color"><option value="1">column</option><option value="0">age</option><option value="2">height</option></select>
+      <button id="pause" type="button" class="push">Pause</button></div>
+    <div class="row"><label for="count">Plume detail</label><select autocomplete="off" id="count"><option value="256">low</option><option value="512" selected>medium</option><option value="724">high</option></select></div>
+  </section>
+
+  <section class="group" id="secWalk">
+    <h2>Walking survey</h2>
+    <div class="row"><label for="spacing">Path spacing</label><select autocomplete="off" id="spacing"><option value="15">15 m</option><option value="30" selected>30 m</option><option value="60">60 m</option></select>
+      <button id="walk" type="button" class="primary push">Start walk</button></div>
+    <div class="row"><label for="pace">Walk speed</label><input autocomplete="off" id="pace" type="range" min="1" max="30" step="1" value="8"><output id="paceOut" for="pace"></output></div>
+    <div class="reading" id="reading"><b id="ppm">0.0</b><span>ppm near the surface</span></div>
+    <p class="small" id="walkStat">Surface emission monitoring on a serpentine path, sped up so a walk takes about a minute.</p>
+    <p class="small" id="prevWalk"></p>
+    <p class="small key" aria-label="Path colour key"><span class="swatch"></span><span>5</span><span>50</span><span>red: 500 ppm or more</span></p>
+    <p class="small">Readings are an average over the lowest 0.5 m, so they are lower than a probe held at the surface.</p>
+  </section>
+</main>
+
+<div id="status"><span id="statTime"></span><span id="statFps"></span></div>
+
+<aside id="compass" class="card">
+  <svg id="compassSvg" viewBox="-50 -50 100 100" width="84" height="84" role="img" aria-label="Wind direction and north">
+    <circle class="ring" r="44"/>
+    <g id="cRot">
+      <path class="north" d="M0 -44 L4 -34 L-4 -34 Z"/><text class="north-label" x="0" y="-22" text-anchor="middle">N</text>
+      <g class="wind"><line x1="-30" y1="0" x2="22" y2="0"/><path d="M32 0 L20 -7 L20 7 Z"/></g>
+    </g>
+  </svg>
+  <span>Wind</span>
+  <button id="viewReset" type="button">Reset view</button>
+</aside>
+
+<aside id="aerial" class="card">
+  <h2>Aerial view of the methane column</h2>
+  <p class="small lede">What a sensor looking down measures: the methane added up through all the air above each spot, in ppm-m.</p>
+  <canvas id="map" width="534" height="374" aria-label="Top-down map of methane column enhancement"></canvas>
+  <canvas id="legend" width="340" height="16" aria-hidden="true"></canvas>
+  <div class="ticks"><span>10</span><span>30</span><span>100</span><span>300</span><span>1 000 ppm-m</span></div>
+  <div class="row opt"><label for="pixel">Pixel</label><select autocomplete="off" id="pixel"><option value="3">3 m</option><option value="30" selected>30 m</option></select>
+    <label for="thr">Threshold</label><input autocomplete="off" id="thr" type="range" min="100" max="500" step="10" value="300"><output id="thrOut" for="thr"></output></div>
+  <p id="aerialStat" class="small">No source yet.</p>
+</aside>
+
+<p id="note">Illustrative simulation; not a regulatory or quantitative result.</p>
+<div id="toast" role="status"></div>
+
+<div id="tour" hidden>
+  <div id="tourHole"></div>
+  <div id="tourCard" class="card" role="dialog" aria-modal="true" aria-labelledby="tourTitle">
+    <p class="small" id="tourStep"></p>
+    <h2 id="tourTitle"></h2>
+    <p id="tourText"></p>
+    <div class="row"><button id="tourSkip" type="button">Skip tutorial</button><button id="tourBack" type="button" class="push">Back</button><button id="tourNext" type="button" class="primary">Next</button></div>
+  </div>
+</div>
+
+<div id="loading">Loading the wind field</div>
+<div id="fatal" role="alert"></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>

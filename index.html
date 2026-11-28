@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Landfill methane plume explorer</title>
+<meta name="description" content="A free browser tool: place a methane leak on a simulated landfill mound, watch the plume, and compare a walking survey with an aerial sensor.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@700&family=Instrument+Sans:wght@400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="landing.css">
+</head>
+<body>
+<header class="mast">
+  <div class="container mast-in">
+    <a class="wordmark" href="index.html" aria-label="Landfill methane plume explorer, home">Landfill methane plume explorer</a>
+    <nav class="mast-nav" aria-label="Site"><a class="navlink" href="#about">About</a><a class="btn btn-quiet" href="demo.html">Open the demo</a></nav>
+  </div>
+</header>
+
+<main>
+  <section class="hero-video" aria-labelledby="heroHead">
+    <video id="heroClip" class="clip" muted loop playsinline preload="none" poster="img/hero-poster.jpg" width="1280" height="720" aria-hidden="true" tabindex="-1"></video>
+    <div class="veil"></div>
+    <div class="container hero-over">
+      <h1 id="heroHead">See where landfill methane goes</h1>
+      <p class="lead">Place a leak on a simulated mound and watch the plume.</p>
+      <div class="actions">
+        <a class="btn btn-primary" href="demo.html">Open the demo</a>
+        <a class="link" href="#questions">What am I looking at?</a>
+      </div>
+    </div>
+    <button id="clipToggle" type="button" hidden>Pause video</button>
+  </section>
+
+  <section class="why container" aria-labelledby="whyHead">
+    <h2 id="whyHead">Two ways to look for the same leak</h2>
+    <div class="why-text">
+      <p>Landfills are checked for methane leaks by walking the surface with a handheld detector and flagging readings above 500 ppm. Aircraft and satellites now measure methane from above, in a different unit, ppm-m. There is no agreed way to say which aerial reading matches a 500 ppm walking reading.</p>
+      <p>This tool puts both methods on the same simulated leak, so you can see when each one finds it and when it does not.</p>
+    </div>
+  </section>
+
+  <section class="tool container" aria-labelledby="toolHead">
+    <h2 id="toolHead">The tool on screen</h2>
+    <a class="screen" href="demo.html" aria-label="Open the demo">
+      <img src="img/hero.jpg" width="2000" height="1200" alt="The demo: a landfill mound with two methane plumes, a walking survey path and an aerial map" loading="lazy">
+    </a>
+  </section>
+
+  <section class="moments container" aria-labelledby="momentsHead">
+    <h2 id="momentsHead">Three things to try</h2>
+    <ol class="moment-list">
+      <li>
+        <img src="img/leak.jpg" width="1200" height="800" alt="Two leaks on the mound, each with a plume carried downwind" loading="lazy">
+        <h3>Place a leak</h3>
+        <p>Click the mound. Set each leak in kilograms of methane per hour, up to five at once.</p>
+      </li>
+      <li>
+        <img src="img/walk.jpg" width="1200" height="800" alt="The walking path on the mound, coloured by the reading" loading="lazy">
+        <h3>Walk the surface</h3>
+        <p>A technician walks a serpentine path at 15, 30 or 60 m spacing. The path turns red above 500 ppm.</p>
+      </li>
+      <li>
+        <img src="img/aerial.png" width="1200" height="800" alt="Top-down map of the methane column with one pixel flagged" loading="lazy">
+        <h3>Look from above</h3>
+        <p>A top-down map shows the methane column in ppm-m, at 3 m or 30 m pixels, against a threshold you set.</p>
+      </li>
+    </ol>
+  </section>
+
+  <section class="faq container" id="questions" aria-labelledby="faqHead">
+    <h2 id="faqHead">What am I looking at?</h2>
+    <dl class="qa">
+      <div><dt>Is this a real landfill?</dt><dd>No. It is an idealized mound with the size of a typical one: 40 m high, 4:1 side slopes, about 580 by 440 m at the base.</dd></div>
+      <div><dt>Where does the wind come from?</dt><dd>From a large-eddy simulation run ahead of time with FluidX3D on a 2 m grid: a neutral wind of 4.5 m/s at 10 m height.</dd></div>
+      <div><dt>How is the plume made?</dt><dd>Your browser moves about 262,000 particles with that wind and its turbulence. Nothing is sent to a server.</dd></div>
+      <div><dt>Can I use the numbers?</dt><dd>No. One mound and one wind condition cannot stand in for your site. The tool shows how the two survey methods behave, not what they would read.</dd></div>
+      <div><dt>What does it need?</dt><dd>A recent desktop browser with WebGL2. A laptop with a graphics chip from the last few years is enough.</dd></div>
+    </dl>
+  </section>
+
+  <section class="close container">
+    <div>
+      <h2>Try a small leak between two walking lines</h2>
+      <a class="btn btn-primary" href="demo.html">Open the demo</a>
+    </div>
+    <a class="screen" href="demo.html" aria-label="Open the demo">
+      <img src="img/leak.jpg" width="1200" height="800" alt="Close view of the mound with two plumes" loading="lazy">
+    </a>
+  </section>
+</main>
+
+<footer class="foot" id="about">
+  <div class="container">
+    <p class="statement">Illustrative simulation; not a regulatory or quantitative result.</p>
+    <div class="about">
+      <div>
+        <h2>About</h2>
+        <p>A research prototype built to show landfill operators and regulators how a walking survey and an aerial survey respond to the same methane leak. The wind comes from a large-eddy simulation; the plume is computed in your browser.</p>
+        <p class="status">Prototype, November 2026. It will change.</p>
+      </div>
+      <dl class="people">
+        <div><dt>Haofei Yu</dt><dd>University of Central Florida</dd><dd><a href="mailto:haofei.yu@ucf.edu">haofei.yu@ucf.edu</a></dd></div>
+        <div><dt>Tarek Abichou</dt><dd>Florida State University</dd></div>
+      </dl>
+    </div>
+    <p class="credit">Flow computed with FluidX3D by Moritz Lehmann.</p>
+  </div>
+</footer>
+<script src="landing.js" defer></script>
+</body>
+</html>

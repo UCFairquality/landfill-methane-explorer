@@ -1,0 +1,36 @@
+{
+  "_note": "Single parameter file for the idealized landfill-mound demo. Read by tools/make_mound.py, the FluidX3D case (tools/fluidx3d/case.txt is generated from it) and tools/make_web_data.py.",
+  "mound": {
+    "height_m": 40.0,
+    "plateau_length_m": 260.0,
+    "plateau_width_m": 120.0,
+    "plateau_corner_radius_m": 30.0,
+    "side_slope_H_per_V": 4.0,
+    "edge_smoothing_m": 6.0,
+    "rotation_deg": 20.0,
+    "center_x_m": 600.0,
+    "center_y_m": 560.0
+  },
+  "domain": {
+    "dx_m": 2.0,
+    "nx": 800,
+    "ny": 560,
+    "nz_fluid": 120
+  },
+  "wind": {
+    "direction_note": "wind blows toward +x (shown on the page as a westerly wind)",
+    "speed_10m_ms": 4.5,
+    "z0_m": 0.1,
+    "kappa": 0.4,
+    "stability": "neutral"
+  },
+  "run": {
+    "dt_s": 0.016666666666666666,
+    "spinup_s": 900,
+    "avg_s": 900,
+    "sample_dt_s": 2,
+    "seed": 1,
+    "frame_dt_s": 3,
+    "n_frames": 30
+  }
+}

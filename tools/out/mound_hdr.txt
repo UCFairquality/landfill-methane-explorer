@@ -1,0 +1,6 @@
+Nx = 800
+Ny = 560
+Nz_fluid = 120
+dx_m = 2.0
+h_max_m = 40.0000
+n_solid_mound = 569294
