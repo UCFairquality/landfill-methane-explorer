@@ -633,7 +633,7 @@ function drawAerial() {
   mapCtx.fillRect(10, h - 14, 200 / PIX, 3); mapCtx.fillText('200 m', 10, h - 22);
   const st = $('aerialStat');
   if (!S.sources.length && vmax < 10) st.textContent = 'No source yet.';
-  else st.innerHTML = `Peak ${Math.round(vmax).toLocaleString('en-US')} ppm-m at ${px} m pixels. ` + (nOver ? `<b class="hot">${nOver} pixel${nOver > 1 ? 's' : ''} above the threshold: detected.</b>` : '<b class="cold">Nothing above the threshold: not detected.</b>') + ' Illustrative values.';
+  else st.textContent = `Peak ${Math.round(vmax).toLocaleString('en-US')} ppm-m at ${px} m pixels. Pixels above the threshold you set are outlined. Illustrative values.`;
 }
 
 // ----------------------------------------------------------------------------------------------- guided tour

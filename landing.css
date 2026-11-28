@@ -80,6 +80,9 @@ body { font-size: var(--text-md); }
 .people dt { font-weight: 500; }
 .people dd { margin: 0; color: var(--color-accent-soft); }
 .credit { margin-top: var(--space-xl); color: var(--color-accent-soft); font-size: var(--text-sm); }
+.totop { margin-top: var(--space-lg); }
+.totop a { color: var(--color-paper); font-weight: 500; text-underline-offset: 0.2em; }
+.totop a:hover { color: var(--color-accent-soft); }
 .foot :focus-visible { outline-color: var(--color-accent-soft); }
 
 @media (max-width: 60rem) {
