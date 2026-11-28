@@ -127,7 +127,9 @@ fixed mass, so counts convert to concentration. State lives in two float texture
   (90 s loop); sigma is half of that floor, because the larger eddies are now in the wind itself.
 
 Density grid: 3 m pixels, 6 s running mean. Column enhancement in ppm-m = column mass / (M n_air) with n_air = 40.87 mol/m3
-(25 C, 1 atm); 1 g/m2 = 1525 ppm-m. The 30 m view averages 10 x 10 pixels. The walker reading is the mean concentration in the
+(25 C, 1 atm); 1 g/m2 = 1525 ppm-m. The 30 m view averages 10 x 10 pixels. The 3 m view is smoothed with a 5-tap binomial
+filter in each direction (sigma 3 m, about 7 m full width at half maximum) to stand in for a sensor's blur; for a
+200 kg/h leak the unsmoothed single-pixel peak was about 32 000 ppm-m and the smoothed peak about 12 000 ppm-m (one test). The walker reading is the mean concentration in the
 lowest 0.5 m of the 3 m pixel under the walker.
 
 ## Page features
@@ -191,5 +193,7 @@ the site under an actual GitHub Pages URL, download time of the frames on a slow
 - The walker reading is a 0.5 m layer average over a 3 m pixel, not a Method 21 probe 5 to 10 cm above the surface, so real
   readings next to a leak are higher. The walker moves faster than a person so a survey finishes in about a minute.
 - The aerial panel has no instrument noise, no retrieval and no background; the threshold is a plain cut on the column value.
+  Peaks right over a leak are probably still too high: the near-surface wind on the mound is too slow (see above) and the
+  leak is a 1.5 m disc. The panel no longer says "detected"; it reports the peak and outlines pixels above the visitor's threshold.
 - Particles that leave through the sides, the top or after 7 minutes are removed.
 - Roads, benches, wells and trees in the 3-D view are drawn on, not simulated; trees do not affect the wind.

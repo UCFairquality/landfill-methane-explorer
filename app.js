@@ -598,10 +598,18 @@ function drawAerial() {
   const w = dens.w, h = dens.h; gl.bindFramebuffer(gl.FRAMEBUFFER, dens.fb); gl.readPixels(0, 0, w, h, gl.RGBA, gl.FLOAT, dens.cpu); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
   if (!mapImg) mapImg = mapCtx.createImageData(w, h);
   const px = +$('pixel').value, thr = +$('thr').value, B = Math.round(px / PIX), d = mapImg.data, src = dens.cpu;
+  // column values: at 3 m pixels they are smoothed with a 5-tap binomial filter in x and y (sigma 3 m, about 7 m full width at
+  // half maximum), standing in for the blur of a real imaging sensor; the 30 m view averages the unsmoothed 3 m values
+  const N2 = w * h, colv = drawAerial.col || (drawAerial.col = new Float32Array(N2)), tmp = drawAerial.tmp || (drawAerial.tmp = new Float32Array(N2));
+  for (let a = 0; a < N2; a++) colv[a] = src[a * 4];
+  if (B === 1) {
+    for (let j = 0; j < h; j++) for (let i = 0, a = j * w; i < w; i++, a++) tmp[a] = (colv[a - (i > 1 ? 2 : i)] + 4 * colv[a - (i > 0 ? 1 : 0)] + 6 * colv[a] + 4 * colv[a + (i < w - 1 ? 1 : 0)] + colv[a + (i < w - 2 ? 2 : w - 1 - i)]) / 16;
+    for (let j = 0; j < h; j++) for (let i = 0, a = j * w; i < w; i++, a++) colv[a] = (tmp[a - (j > 1 ? 2 : j) * w] + 4 * tmp[a - (j > 0 ? w : 0)] + 6 * tmp[a] + 4 * tmp[a + (j < h - 1 ? w : 0)] + tmp[a + (j < h - 2 ? 2 : h - 1 - j) * w]) / 16;
+  }
   let vmax = 0, nOver = 0; const over = [], ink = [C.ink[0] * 255, C.ink[1] * 255, C.ink[2] * 255];
   const hotMask = B === 1 ? (drawAerial.mask || (drawAerial.mask = new Uint8Array(w * h))) : null; if (hotMask) hotMask.fill(0);
   for (let J = 0; J < h; J += B) for (let I = 0; I < w; I += B) {
-    let sum = 0, n = 0; for (let j = J; j < Math.min(J + B, h); j++) for (let i = I; i < Math.min(I + B, w); i++) { sum += src[(i + j * w) * 4]; n++; }
+    let sum = 0, n = 0; for (let j = J; j < Math.min(J + B, h); j++) for (let i = I; i < Math.min(I + B, w); i++) { sum += colv[i + j * w]; n++; }
     const v = sum / n; if (v > vmax) vmax = v; const hot = v >= thr; if (hot) { nOver++; if (B > 1) over.push(I, J); else hotMask[I + J * w] = 1; }
     let r = 255, g = 255, b = 255;
     if (v >= 10) { const c = aramp(colT(v)); r = c[0] * 255; g = c[1] * 255; b = c[2] * 255; }
@@ -633,7 +641,7 @@ function drawAerial() {
   mapCtx.fillRect(10, h - 14, 200 / PIX, 3); mapCtx.fillText('200 m', 10, h - 22);
   const st = $('aerialStat');
   if (!S.sources.length && vmax < 10) st.textContent = 'No source yet.';
-  else st.textContent = `Peak ${Math.round(vmax).toLocaleString('en-US')} ppm-m at ${px} m pixels. Pixels above the threshold you set are outlined. Illustrative values.`;
+  else st.textContent = `Peak ${Math.round(vmax).toLocaleString('en-US')} ppm-m at ${px} m pixels${B === 1 ? ', smoothed over about 7 m as a sensor would see it' : ''}. Pixels above the threshold you set are outlined. Illustrative values.`;
 }
 
 // ----------------------------------------------------------------------------------------------- guided tour
